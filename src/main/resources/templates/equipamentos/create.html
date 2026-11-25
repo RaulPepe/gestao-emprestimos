@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Novo Equipamento</title>
+</head>
+<body>
+    <section layout:fragment="conteudo">
+        <div class="container mx-auto p-4 mt-8">
+            <div class="max-w-lg mx-auto bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Cadastrar Equipamento</h2>
+                
+                <form th:action="@{/equipamentos/salvar}" th:object="${equipamento}" method="post" class="space-y-5">
+                    
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Número de Património:</label>
+                        <input type="text" th:field="*{patrimonio}" required 
+                               class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Descrição do Equipamento:</label>
+                        <input type="text" th:field="*{descricao}" required placeholder="Ex: Multímetro Digital..."
+                               class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Categoria:</label>
+                        <select th:field="*{categoria}" required class="w-full px-4 py-2 border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="">Selecione uma categoria...</option>
+                            <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}"></option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Status Inicial:</label>
+                        <select th:field="*{status}" required class="w-full px-4 py-2 border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="DISPONIVEL">Disponível</option>
+                            <option value="EMPRESTADO">Emprestado</option>
+                            <option value="INATIVO">Inativo</option>
+                        </select>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <a th:href="@{/equipamentos}" class="w-1/3 bg-gray-400 hover:bg-gray-500 text-white text-center font-bold py-2 px-4 rounded transition">Cancelar</a>
+                        <button type="submit" class="w-2/3 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded transition shadow-md">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

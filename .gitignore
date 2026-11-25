@@ -1,0 +1,14 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/resources/archetype-resources/**
+!**/src/test/resources/archetype-resources/**
+
+.gradle
+/build/
+
+.idea
+*.iml
+*.iws
+*.ipr
+.vscode/
+.DS_Store

@@ -1,0 +1,14 @@
+package web.gestaoemprestimos.emprestimo;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import web.gestaoemprestimos.common.enums.StatusEmprestimo;
+import web.gestaoemprestimos.usuario.Usuario;
+
+@Repository
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
+    Page<Emprestimo> findByUsuario(Usuario usuario, Pageable pageable);
+    Page<Emprestimo> findByStatus(StatusEmprestimo status, Pageable pageable);
+}

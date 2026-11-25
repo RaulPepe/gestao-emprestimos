@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmx-config" content='{"historyCacheSize": 0}'>
+    <meta name="_csrf" th:content="${_csrf.token}" th:if="${_csrf}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" th:if="${_csrf}"/>
+
+    <title layout:title-pattern="$CONTENT_TITLE - $LAYOUT_TITLE">IFTM - Empréstimos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script th:src="@{/js/app.js}"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col font-sans">
+    
+    <nav th:fragment="navbar" th:hx-get="@{/layout/navbar}" hx-trigger="atualizarAuth from:body" hx-swap="outerHTML" class="bg-blue-900 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            
+            <div class="flex items-center gap-8">
+                <a th:href="@{/}" class="text-2xl font-bold flex items-center gap-2">
+                    <span>🖥️ IFTM</span>
+                </a>
+                
+                <ul class="hidden md:flex space-x-6 text-blue-100 font-medium">
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/categorias}" class="hover:text-white transition">Categorias</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/equipamentos}" class="hover:text-white transition">Equipamentos</a></li>
+                    <li sec:authorize="isAuthenticated()"><a th:href="@{/emprestimos}" class="hover:text-white transition">Empréstimos</a></li>
+                    <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/usuarios/novo}" class="hover:text-white transition">Novo Utilizador</a></li>
+                </ul>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <span sec:authorize="isAuthenticated()" class="text-blue-200 text-sm">Olá, <b class="text-white" sec:authentication="name">Usuário</b>!</span>
+                <form sec:authorize="isAuthenticated()" th:hx-post="@{/logout}" class="m-0">
+                    <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm shadow transition">
+                        Sair
+                    </button>
+                </form>
+                <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm shadow transition">
+                    Entrar
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main" class="flex-grow p-4" layout:fragment="conteudo">
+    </main>
+
+    <footer class="bg-gray-800 text-gray-300 text-center py-4 mt-auto">
+        <p class="text-sm">&copy; 2026 IFTM - Trabalho de Desenvolvimento Web. Arquitetura Package-by-Feature.</p>
+    </footer>
+
+</body>
+</html>

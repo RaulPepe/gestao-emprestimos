@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Novo Empréstimo</title>
+</head>
+<body>
+    <section layout:fragment="conteudo">
+        <div class="container mx-auto p-4 mt-8">
+            <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Registar Novo Empréstimo</h2>
+                
+                <form th:action="@{/emprestimos/salvar}" th:object="${emprestimo}" method="post" class="space-y-6">
+                    
+                    <!-- Seleção do Utilizador -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Selecione o Utilizador (Requisitante):</label>
+                        <select th:field="*{usuario}" required class="w-full px-4 py-2 border border-gray-300 rounded bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="">-- Escolha um utilizador --</option>
+                            <option th:each="user : ${usuarios}" th:value="${user.id}" th:text="${user.nome}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Datas lado a lado -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Data de Saída:</label>
+                            <!-- Mantém-se date porque no Java é LocalDate -->
+                            <input type="date" th:field="*{dataEmprestimo}" required 
+                                   class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-1">Data e Hora Prevista de Devolução:</label>
+                            <!-- Alterado para datetime-local para encaixar no LocalDateTime do professor -->
+                            <input type="datetime-local" th:field="*{dataDevolucao}" required 
+                                   class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <!-- Observações opcionais -->
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-1">Observações:</label>
+                        <textarea th:field="*{observacoes}" rows="3" placeholder="Ex: Equipamento entregue com todos os cabos originais..."
+                                  class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 outline-none transition"></textarea>
+                    </div>
+                    
+                    <!-- Botões de Ação -->
+                    <div class="flex gap-4 pt-4 border-t mt-6">
+                        <a th:href="@{/emprestimos}" class="w-1/3 bg-gray-400 hover:bg-gray-500 text-white text-center font-bold py-2 px-4 rounded transition">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="w-2/3 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition shadow-md">
+                            Confirmar Empréstimo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

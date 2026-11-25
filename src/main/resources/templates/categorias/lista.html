@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Categorias</title>
+</head>
+<body>
+    <section layout:fragment="conteudo">
+        <div class="container mx-auto p-4 mt-4">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">Gestão de Categorias</h1>
+                <a th:href="@{/categorias/nova}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow transition">
+                    + Nova Categoria
+                </a>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <table class="min-w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-700 uppercase text-sm border-b">
+                            <th class="py-3 px-6">ID</th>
+                            <th class="py-3 px-6">Nome da Categoria</th>
+                            <th class="py-3 px-6 text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cat : ${categorias}" class="border-b hover:bg-gray-50 transition">
+                            <td class="py-3 px-6 font-medium text-gray-800" th:text="${cat.id}"></td>
+                            <td class="py-3 px-6" th:text="${cat.nome}"></td>
+                            <td class="py-3 px-6 text-center">
+                                <a th:href="@{/categorias/excluir/{id}(id=${cat.id})}" 
+                                   class="text-red-500 hover:text-red-700 font-semibold"
+                                   onclick="return confirm('Tem certeza que deseja apagar?');">
+                                   Excluir
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${categorias == null or #lists.isEmpty(categorias)}">
+                            <td colspan="3" class="py-6 text-center text-gray-500">Nenhuma categoria cadastrada.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
