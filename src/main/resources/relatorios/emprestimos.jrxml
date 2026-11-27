@@ -1,0 +1,100 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="emprestimos" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="5fc296fa-9c49-4229-bebe-82552c6c3f93">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="PostgresLocal"/>
+	<query language="sql"><![CDATA[SELECT e.id,
+                   COALESCE(u.nome, 'Não informado') AS usuario_nome,
+                   e.data_emprestimo,
+                   e.data_devolucao,
+                   e.status
+            FROM emprestimo e
+            LEFT JOIN usuario u ON e.usuario_id = u.id
+            ORDER BY e.id DESC]]></query>
+	<field name="id" class="java.lang.Long"/>
+	<field name="usuario_nome" class="java.lang.String"/>
+	<field name="data_emprestimo" class="java.sql.Date"/>
+	<field name="data_devolucao" class="java.sql.Timestamp"/>
+	<field name="status" class="java.lang.String"/>
+	<title height="55" splitType="Stretch">
+		<element kind="staticText" uuid="db617595-d4e9-49b0-b173-f5c8dfb6f5da" x="0" y="0" width="555" height="28" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[IFTM - Relatório Geral de Empréstimos]]></text>
+		</element>
+		<element kind="staticText" uuid="9dab2af8-f103-42ea-9ccb-3172d20551be" x="0" y="28" width="555" height="18" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Sistema de Gestão de Empréstimos de Equipamentos de Laboratório]]></text>
+		</element>
+		<element kind="line" uuid="c417cced-89cf-47f7-9b3f-98995e2dc019" x="0" y="50" width="555" height="1"/>
+	</title>
+	<columnHeader height="25" splitType="Stretch">
+		<element kind="staticText" uuid="1c91e3b6-2df0-4fe8-85a8-e8c6440e4113" x="0" y="0" width="45" height="22" backcolor="#E5E7EB" mode="Opaque" bold="true" vTextAlign="Middle">
+			<box leftPadding="4">
+				<pen lineWidth="0.5"/>
+			</box>
+			<text><![CDATA[ID]]></text>
+		</element>
+		<element kind="staticText" uuid="958334a3-dbd3-4a62-88e6-eec93fb6690b" x="45" y="0" width="210" height="22" backcolor="#E5E7EB" mode="Opaque" bold="true" vTextAlign="Middle">
+			<box leftPadding="4">
+				<pen lineWidth="0.5"/>
+			</box>
+			<text><![CDATA[Requisitante]]></text>
+		</element>
+		<element kind="staticText" uuid="d2b6e2c5-2415-49cd-a7df-d23b57273b8b" x="255" y="0" width="100" height="22" backcolor="#E5E7EB" mode="Opaque" bold="true" vTextAlign="Middle">
+			<box leftPadding="4">
+				<pen lineWidth="0.5"/>
+			</box>
+			<text><![CDATA[Data Saída]]></text>
+		</element>
+		<element kind="staticText" uuid="e3e9e636-17ce-454b-9a58-b0f5c73f8c78" x="355" y="0" width="105" height="22" backcolor="#E5E7EB" mode="Opaque" bold="true" vTextAlign="Middle">
+			<box leftPadding="4">
+				<pen lineWidth="0.5"/>
+			</box>
+			<text><![CDATA[Data Devolução]]></text>
+		</element>
+		<element kind="staticText" uuid="85047317-9c63-4d41-aa85-e2cb22298dbc" x="460" y="0" width="95" height="22" backcolor="#E5E7EB" mode="Opaque" bold="true" vTextAlign="Middle">
+			<box leftPadding="4">
+				<pen lineWidth="0.5"/>
+			</box>
+			<text><![CDATA[Status]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<element kind="textField" uuid="aa68b3f2-b8a4-4f8b-a7bf-4fdcd16dfc51" x="0" y="0" width="45" height="22" blankWhenNull="true" vTextAlign="Middle">
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+				</box>
+				<expression><![CDATA[$F{id}]]></expression>
+			</element>
+			<element kind="textField" uuid="b620d2e1-9762-49af-ad39-d8be1dda88e5" x="45" y="0" width="210" height="22" blankWhenNull="true" vTextAlign="Middle">
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+				</box>
+				<expression><![CDATA[$F{usuario_nome}]]></expression>
+			</element>
+			<element kind="textField" uuid="bb484782-2d10-4d3f-99ec-55184c6d5d17" x="255" y="0" width="100" height="22" pattern="dd/MM/yyyy" blankWhenNull="true" vTextAlign="Middle">
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+				</box>
+				<expression><![CDATA[$F{data_emprestimo}]]></expression>
+			</element>
+			<element kind="textField" uuid="6b346ec9-0eed-477d-beed-f5cfe697f8f2" x="355" y="0" width="105" height="22" pattern="dd/MM/yyyy HH:mm" blankWhenNull="true" vTextAlign="Middle">
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+				</box>
+				<expression><![CDATA[$F{data_devolucao}]]></expression>
+			</element>
+			<element kind="textField" uuid="08074c70-cf08-4490-91be-a38388da4d74" x="460" y="0" width="95" height="22" blankWhenNull="true" vTextAlign="Middle">
+				<box leftPadding="4">
+					<pen lineWidth="0.5"/>
+				</box>
+				<expression><![CDATA[$F{status}]]></expression>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="20">
+		<element kind="textField" uuid="a4fff7b6-897e-47ea-a514-16b9835882be" x="435" y="0" width="80" height="20" hTextAlign="Right">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="89df9ec3-6204-4fc6-a156-872fb74cb9a2" x="515" y="0" width="40" height="20" evaluationTime="Report">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+</jasperReport>

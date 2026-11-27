@@ -1,16 +1,54 @@
 package web.gestaoemprestimos.core.report;
 
-import net.sf.jasperreports.engine.*;
+import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.Map;
+import javax.sql.DataSource;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
 
+@Component
 public class JaspersoftUtil {
 
-    public static byte[] gerarPdf(String caminhoRelatorio, Map<String, Object> parametros, Connection conexao) throws Exception {
-        InputStream stream = JaspersoftUtil.class.getResourceAsStream(caminhoRelatorio);
-        JasperPrint jasperPrint = JasperFillManager.fillReport(stream, parametros, conexao);
-        return JasperExportManager.exportReportToPdf(jasperPrint);
+    private static final Logger log = LoggerFactory.getLogger(JaspersoftUtil.class);
+
+    private final DataSource dataSource;
+
+    public JaspersoftUtil(DataSource dataSource) {
+        this.dataSource = dataSource;
     }
-    
+
+    public byte[] gerarRelatorio(String arquivoJasper) {
+        return gerarRelatorio(arquivoJasper, null);
+    }
+
+    public byte[] gerarRelatorio(String arquivoJasper, Map<String, Object> parametros) {
+        try (Connection conexao = dataSource.getConnection()) {
+            ClassPathResource cpr = new ClassPathResource(arquivoJasper);
+            try (InputStream arquivo = cpr.getInputStream()) {
+                String urlRelatorio = cpr.getURL().toString();
+                String diretorioRelatorios = urlRelatorio.substring(0, urlRelatorio.lastIndexOf("/") + 1);
+
+                if (parametros == null) {
+                    parametros = new HashMap<>();
+                }
+                parametros.put("SUBREPORT_DIR", diretorioRelatorios);
+
+                JasperPrint jasperPrint = JasperFillManager.fillReport(arquivo, parametros, conexao);
+                return JasperExportManager.exportReportToPdf(jasperPrint);
+            }
+        } catch (JRException | IOException | SQLException e) {
+            log.error("Erro na geração do relatório PDF ({}): ", arquivoJasper, e);
+            throw new RuntimeException("Não foi possível gerar o relatório.", e);
+        }
+    }
 }
