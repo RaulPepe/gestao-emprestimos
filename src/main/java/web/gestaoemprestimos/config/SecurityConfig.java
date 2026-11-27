@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/login-error", "/favicon.ico", "/css/**", "/js/**", "/images/**", "/img/**", "/layout/**", "/components/**", "/", "/index.html")
                 .permitAll()
                 .requestMatchers("/usuarios/**", "/categorias/**", "/equipamentos/**").hasRole("ADMIN")
-                .requestMatchers("/emprestimos/**", "/relatorios/**").hasAnyRole("ADMIN", "ALUNO", "FUNCIONARIO")
+                .requestMatchers("/emprestimos/**", "/relatorios/**").hasAnyRole("ADMIN", "FUNCIONARIO")
                 .anyRequest().authenticated())
             .formLogin(form -> form
                     .loginPage("/login")

@@ -25,20 +25,17 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Mudámos para 'item' e adicionámos proteção contra listas nulas -->
                         <tr th:each="item : ${equipamentos}" class="border-b hover:bg-gray-50 transition">
                             
                             <td class="py-3 px-6 font-semibold text-gray-800" th:text="${item.patrimonio}"></td>
                             
                             <td class="py-3 px-6" th:text="${item.descricao}"></td>
                             
-                            <!-- O ponto de interrogação (?.) salva-nos de erros nulos -->
                             <td class="py-3 px-6 text-blue-600" th:text="${item.categoria?.nome}"></td>
                             
                             <td class="py-3 px-6">
-                                <!-- Proteção ?. no status -->
                                 <span class="px-2 py-1 rounded text-xs font-bold"
-                                      th:classappend="${item.status?.name() == 'DISPONIVEL' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}"
+                                      th:classappend="${item.status?.name() == 'DISPONIVEL' ? 'bg-green-100 text-green-800' : (item.status?.name() == 'EMPRESTADO' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800')}"
                                       th:text="${item.status?.name()}"></span>
                             </td>
                             
@@ -49,7 +46,6 @@
                             </td>
                         </tr>
                         
-                        <!-- Proteção extra caso não existam equipamentos -->
                         <tr th:if="${equipamentos == null or #lists.isEmpty(equipamentos)}">
                             <td colspan="5" class="py-6 text-center text-gray-500">Nenhum equipamento cadastrado.</td>
                         </tr>

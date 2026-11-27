@@ -17,6 +17,13 @@ public class Emprestimo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Dados do aluno/requisitante (sem necessidade de cadastro no sistema)
+    @Column(name = "nome_requisitante", length = 100)
+    private String nomeRequisitante;
+
+    @Column(name = "matricula_requisitante", length = 50)
+    private String matriculaRequisitante;
+
     // Datas originais (usadas no ecrã HTML)
     @Column(name = "data_emprestimo")
     private LocalDate dataEmprestimo;
@@ -31,6 +38,7 @@ public class Emprestimo {
     @Column(name = "data_devolucao")
     private LocalDateTime dataDevolucao;
 
+    // Funcionário ou Admin logado que realizou o empréstimo
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
@@ -41,12 +49,11 @@ public class Emprestimo {
     private String observacoes;
 
     // Lista de equipamentos deste empréstimo
-    @OneToMany(mappedBy = "emprestimo", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "emprestimo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ItemEmprestimo> itens = new ArrayList<>();
 
     public Emprestimo() {}
 
-    // O método mágico que faltava no Service do professor!
     public void adicionarItem(ItemEmprestimo item) {
         this.itens.add(item);
         item.setEmprestimo(this);
@@ -57,6 +64,12 @@ public class Emprestimo {
     // ==========================================
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public String getNomeRequisitante() { return nomeRequisitante; }
+    public void setNomeRequisitante(String nomeRequisitante) { this.nomeRequisitante = nomeRequisitante; }
+
+    public String getMatriculaRequisitante() { return matriculaRequisitante; }
+    public void setMatriculaRequisitante(String matriculaRequisitante) { this.matriculaRequisitante = matriculaRequisitante; }
 
     public LocalDate getDataEmprestimo() { return dataEmprestimo; }
     public void setDataEmprestimo(LocalDate dataEmprestimo) { this.dataEmprestimo = dataEmprestimo; }

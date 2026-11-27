@@ -1,10 +1,12 @@
 package web.gestaoemprestimos.equipamento;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.stereotype.Repository;
+import web.gestaoemprestimos.common.enums.StatusEquipamento;
 
-@Repository
-public interface EquipamentoRepository extends JpaRepository<Equipamento, Long>, JpaSpecificationExecutor<Equipamento> {
-    boolean existsByPatrimonio(String patrimonio);
+import java.util.List;
+
+public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> {
+
+    List<Equipamento> findByStatus(StatusEquipamento status);
+
 }
