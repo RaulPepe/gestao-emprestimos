@@ -1,0 +1,50 @@
+<!--
+  Componentes de paginação e ordenação baseados no PageWrapper.
+  Os links usam hx-get (alvo herdado: #main) e hx-push-url para manter o histórico.
+-->
+
+<!-- Barra de paginação -->
+<nav th:fragment="paginacao(pagina)" xmlns:th="http://www.thymeleaf.org"
+     class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4" aria-label="Paginação">
+
+    <p class="text-sm text-slate-500">
+        Página <span class="font-medium text-slate-700" th:text="${pagina.atual + 1}">1</span>
+        de <span class="font-medium text-slate-700" th:text="${pagina.numeroPaginas > 0 ? pagina.numeroPaginas : 1}">1</span>
+    </p>
+
+    <div th:if="${pagina.numeroPaginas > 1}" class="inline-flex rounded-lg shadow-sm overflow-hidden border border-slate-200 bg-white text-sm">
+        <a th:if="${not pagina.primeira}" th:hx-get="${pagina.urlParaPagina(0)}" hx-push-url="true"
+           class="px-3 py-2 cursor-pointer hover:bg-slate-100" title="Primeira página">&laquo;</a>
+        <span th:if="${pagina.primeira}" class="px-3 py-2 text-slate-300">&laquo;</span>
+
+        <a th:if="${not pagina.primeira}" th:hx-get="${pagina.urlParaPagina(pagina.atual - 1)}" hx-push-url="true"
+           class="px-3 py-2 cursor-pointer border-l border-slate-200 hover:bg-slate-100" title="Página anterior">&lsaquo;</a>
+        <span th:if="${pagina.primeira}" class="px-3 py-2 border-l border-slate-200 text-slate-300">&lsaquo;</span>
+
+        <a th:each="numero : ${#numbers.sequence(pagina.inicio, pagina.fim)}"
+           th:hx-get="${pagina.urlParaPagina(numero - 1)}" hx-push-url="true" th:text="${numero}"
+           th:classappend="${numero == pagina.atual + 1} ? 'bg-blue-600 text-white hover:bg-blue-600' : 'hover:bg-slate-100'"
+           class="px-3 py-2 cursor-pointer border-l border-slate-200">1</a>
+
+        <a th:if="${not pagina.ultima}" th:hx-get="${pagina.urlParaPagina(pagina.atual + 1)}" hx-push-url="true"
+           class="px-3 py-2 cursor-pointer border-l border-slate-200 hover:bg-slate-100" title="Próxima página">&rsaquo;</a>
+        <span th:if="${pagina.ultima}" class="px-3 py-2 border-l border-slate-200 text-slate-300">&rsaquo;</span>
+
+        <a th:if="${not pagina.ultima}" th:hx-get="${pagina.urlParaPagina(pagina.numeroPaginas - 1)}" hx-push-url="true"
+           class="px-3 py-2 cursor-pointer border-l border-slate-200 hover:bg-slate-100" title="Última página">&raquo;</a>
+        <span th:if="${pagina.ultima}" class="px-3 py-2 border-l border-slate-200 text-slate-300">&raquo;</span>
+    </div>
+</nav>
+
+<!-- Cabeçalho de coluna ordenável: clicar alterna entre crescente e decrescente -->
+<th th:fragment="coluna(pagina, propriedade, texto)" xmlns:th="http://www.thymeleaf.org" scope="col"
+    class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+    <a th:unless="${pagina.vazia}" th:hx-get="${pagina.urlInvertendoDirecaoOrdem(propriedade)}" hx-push-url="true"
+       class="inline-flex items-center gap-1 cursor-pointer hover:text-slate-800">
+        <span th:text="${texto}">Coluna</span>
+        <span th:if="${pagina.isAscendente(propriedade)}" aria-label="crescente">&#9650;</span>
+        <span th:if="${pagina.isDescendente(propriedade)}" aria-label="decrescente">&#9660;</span>
+        <span th:unless="${pagina.ordenada(propriedade)}" class="text-slate-300">&#8693;</span>
+    </a>
+    <span th:if="${pagina.vazia}" th:text="${texto}">Coluna</span>
+</th>

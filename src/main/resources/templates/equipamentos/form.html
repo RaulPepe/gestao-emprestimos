@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Equipamento</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="formulario" id="main" class="flex-1 w-full max-w-2xl mx-auto px-4 py-8"
+          th:with="edicao=${equipamentoRequest.id != null}">
+
+        <h1 class="text-2xl font-semibold text-slate-800" th:text="${edicao} ? 'Editar equipamento' : 'Novo equipamento'">Novo equipamento</h1>
+        <p th:unless="${edicao}" class="text-sm text-slate-500">Todo equipamento novo é cadastrado como <b>Disponível</b>.</p>
+
+        <form th:object="${equipamentoRequest}"
+              th:hx-post="${edicao} ? null : @{/equipamentos}"
+              th:hx-put="${edicao} ? @{/equipamentos/{id}(id=${equipamentoRequest.id})} : null"
+              class="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm" novalidate>
+
+            <input type="hidden" th:field="*{id}" />
+            <div th:replace="~{components/forms :: errosGlobais}"></div>
+
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                <div th:replace="~{components/forms :: texto(rotulo='Patrimônio', campo='patrimonio', placeholder='Ex.: IFTM-016', tamanhoMaximo=50, dica='Letras, números e hífen.')}"></div>
+                <div th:replace="~{components/forms :: selecao(rotulo='Categoria', campo='categoriaId', opcoes=${categorias}, valorOpcao='id', textoOpcao='nome', textoVazio='Selecione a categoria')}"></div>
+            </div>
+
+            <div th:replace="~{components/forms :: texto(rotulo='Descrição', campo='descricao', placeholder='Ex.: Notebook Dell Latitude 5440', tamanhoMaximo=150)}"></div>
+
+            <!-- Situação: só aparece na edição -->
+            <div th:if="${edicao}" class="mb-5" th:with="temErro=${#fields.hasErrors('status')}">
+                <label for="status" class="block text-sm font-medium text-slate-700 mb-1">Situação</label>
+
+                <th:block th:if="${emprestado}">
+                    <input type="hidden" th:field="*{status}" />
+                    <div class="w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-blue-800">
+                        Emprestado &middot; a situação volta a ser "Disponível" quando o empréstimo for devolvido.
+                    </div>
+                </th:block>
+
+                <select th:unless="${emprestado}" th:field="*{status}"
+                        th:classappend="${temErro} ? 'border-red-500 bg-red-50' : 'border-slate-300'"
+                        class="w-full rounded-lg border px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option th:each="situacao : ${situacoesEditaveis}" th:value="${situacao}" th:text="${situacao.descricao}">Situação</option>
+                </select>
+                <p th:unless="${emprestado}" class="mt-1 text-xs text-slate-500">
+                    Use "Em manutenção" para tirá-lo temporariamente de circulação e "Inativo" para dar baixa.
+                </p>
+                <p th:each="erro : ${#fields.errors('status')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <a th:href="@{/equipamentos}" th:hx-get="@{/equipamentos}" hx-push-url="true"
+                   class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</a>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800">Salvar</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

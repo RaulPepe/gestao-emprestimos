@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Usuários</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="conteudo" id="main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold text-slate-800">Usuários</h1>
+                <p class="text-sm text-slate-500">Administradores e funcionários com acesso ao sistema.</p>
+            </div>
+            <a th:href="@{/usuarios/novo}" th:hx-get="@{/usuarios/novo}" hx-push-url="true"
+               class="inline-flex justify-center px-4 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800">
+                + Novo usuário
+            </a>
+        </div>
+
+        <div class="mt-6 overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'nome', 'Nome')}"></th>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'username', 'E-mail')}"></th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Perfil</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Situação</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr th:each="usuario : ${pagina.conteudo}" class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-slate-800" th:text="${usuario.nome}">Nome</td>
+                        <td class="px-4 py-3 text-sm text-slate-600" th:text="${usuario.username}">email</td>
+                        <td class="px-4 py-3">
+                            <span th:each="papel : ${usuario.papeis}" th:text="${papel.nome == 'ROLE_ADMIN'} ? 'Administrador' : 'Funcionário'"
+                                  th:classappend="${papel.nome == 'ROLE_ADMIN'} ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800'"
+                                  class="inline-block mr-1 px-2.5 py-0.5 rounded-full text-xs font-medium">Perfil</span>
+                        </td>
+                        <td class="px-4 py-3 text-sm" th:text="${usuario.ativo} ? 'Ativo' : 'Inativo'"
+                            th:classappend="${usuario.ativo} ? 'text-emerald-700' : 'text-slate-400'">Ativo</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:replace="~{components/paginacao :: paginacao(${pagina})}"></div>
+    </main>
+</body>
+</html>

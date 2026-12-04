@@ -1,46 +1,69 @@
 <!DOCTYPE html>
-<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <title>Categorias</title>
 </head>
 <body>
-    <section layout:fragment="conteudo">
-        <div class="container mx-auto p-4 mt-4">
-            <div class="flex justify-between items-center mb-6">
-                <h1 class="text-3xl font-bold text-gray-800">Gestão de Categorias</h1>
-                <a th:href="@{/categorias/nova}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow transition">
-                    + Nova Categoria
-                </a>
-            </div>
+    <main layout:fragment="conteudo" th:fragment="conteudo" id="main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
 
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                <table class="min-w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-gray-100 text-gray-700 uppercase text-sm border-b">
-                            <th class="py-3 px-6">ID</th>
-                            <th class="py-3 px-6">Nome da Categoria</th>
-                            <th class="py-3 px-6 text-center">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="cat : ${categorias}" class="border-b hover:bg-gray-50 transition">
-                            <td class="py-3 px-6 font-medium text-gray-800" th:text="${cat.id}"></td>
-                            <td class="py-3 px-6" th:text="${cat.nome}"></td>
-                            <td class="py-3 px-6 text-center">
-                                <a th:href="@{/categorias/excluir/{id}(id=${cat.id})}" 
-                                   class="text-red-500 hover:text-red-700 font-semibold"
-                                   onclick="return confirm('Tem certeza que deseja apagar?');">
-                                   Excluir
-                                </a>
-                            </td>
-                        </tr>
-                        <tr th:if="${categorias == null or #lists.isEmpty(categorias)}">
-                            <td colspan="3" class="py-6 text-center text-gray-500">Nenhuma categoria cadastrada.</td>
-                        </tr>
-                    </tbody>
-                </table>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold text-slate-800">Categorias</h1>
+                <p class="text-sm text-slate-500">Tipos de equipamento do laboratório.</p>
             </div>
+            <a th:href="@{/categorias/nova}" th:hx-get="@{/categorias/nova}" hx-push-url="true"
+               class="inline-flex justify-center px-4 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800">
+                + Nova categoria
+            </a>
         </div>
-    </section>
+
+        <!-- Pesquisa -->
+        <form th:hx-get="@{/categorias}" hx-push-url="true" th:object="${categoriaFiltro}"
+              class="mt-6 flex flex-col sm:flex-row gap-3 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <input type="search" th:field="*{nome}" placeholder="Pesquisar pelo nome..."
+                   class="flex-1 rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white hover:bg-slate-900">Pesquisar</button>
+        </form>
+
+        <!-- Resultado -->
+        <div th:if="${pagina.vazia}" class="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+            Nenhuma categoria encontrada.
+        </div>
+
+        <div th:unless="${pagina.vazia}" class="mt-6 overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'nome', 'Nome')}"></th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Descrição</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">Equipamentos</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr th:each="categoria : ${pagina.conteudo}" class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-medium text-slate-800" th:text="${categoria.nome}">Informática</td>
+                        <td class="px-4 py-3 text-sm text-slate-600" th:text="${categoria.descricao ?: '-'}">Descrição</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="inline-block min-w-8 px-2 py-0.5 rounded-full bg-slate-100 text-sm text-slate-700"
+                                  th:text="${#lists.size(categoria.equipamentos)}">0</span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap text-sm">
+                            <a th:hx-get="@{/categorias/{id}/editar(id=${categoria.id})}" hx-push-url="true"
+                               class="cursor-pointer text-blue-700 hover:underline">Editar</a>
+                            <button type="button" th:hx-delete="@{/categorias/{id}(id=${categoria.id})}"
+                                    th:attr="data-confirmar=${'A categoria ' + categoria.nome + ' será excluída.'}"
+                                    data-confirmar-titulo="Excluir categoria?" data-confirmar-botao="Excluir"
+                                    data-confirmar-cor="#dc2626"
+                                    class="ml-4 text-red-600 hover:underline">Excluir</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:replace="~{components/paginacao :: paginacao(${pagina})}"></div>
+    </main>
 </body>
 </html>

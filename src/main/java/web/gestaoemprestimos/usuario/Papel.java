@@ -1,11 +1,19 @@
 package web.gestaoemprestimos.usuario;
 
-import jakarta.persistence.*;
-import org.springframework.security.core.GrantedAuthority;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
+/** Perfil de acesso: ROLE_ADMIN ou ROLE_FUNCIONARIO. */
 @Entity
 @Table(name = "papel")
-public class Papel implements GrantedAuthority {
+public class Papel {
+
+    public static final String ADMIN = "ROLE_ADMIN";
+    public static final String FUNCIONARIO = "ROLE_FUNCIONARIO";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -14,12 +22,17 @@ public class Papel implements GrantedAuthority {
     @Column(nullable = false, unique = true, length = 50)
     private String nome;
 
-    @Override
-    public String getAuthority() {
-        return this.nome;
+    /** Texto exibido nas telas. */
+    public String getDescricao() {
+        if (ADMIN.equals(nome)) {
+            return "Administrador - acesso total";
+        }
+        if (FUNCIONARIO.equals(nome)) {
+            return "Funcionário - empréstimos e relatório";
+        }
+        return nome;
     }
 
-    // Getters e Setters explícitos
     public Long getId() {
         return id;
     }

@@ -1,0 +1,14 @@
+<!-- Itens do menu principal (usados no menu de desktop e no menu de celular) -->
+<th:block th:fragment="itens" xmlns:th="http://www.thymeleaf.org"
+          xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <a sec:authorize="hasAnyRole('ADMIN','FUNCIONARIO')" th:href="@{/emprestimos}" th:hx-get="@{/emprestimos}"
+       hx-push-url="true" class="px-3 py-2 rounded-lg hover:bg-white/10">Empréstimos</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/equipamentos}" th:hx-get="@{/equipamentos}"
+       hx-push-url="true" class="px-3 py-2 rounded-lg hover:bg-white/10">Equipamentos</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias}" th:hx-get="@{/categorias}"
+       hx-push-url="true" class="px-3 py-2 rounded-lg hover:bg-white/10">Categorias</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios}" th:hx-get="@{/usuarios}"
+       hx-push-url="true" class="px-3 py-2 rounded-lg hover:bg-white/10">Usuários</a>
+    <a sec:authorize="hasAnyRole('ADMIN','FUNCIONARIO')" th:href="@{/relatorios/emprestimos}" target="_blank"
+       class="px-3 py-2 rounded-lg hover:bg-white/10">Relatório PDF</a>
+</th:block>

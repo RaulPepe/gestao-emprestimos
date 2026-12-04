@@ -2,19 +2,27 @@ package web.gestaoemprestimos.categoria.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import web.gestaoemprestimos.categoria.NomeCategoriaUnicoVerificador;
+import web.gestaoemprestimos.core.validation.ValorUnico;
 
+/** Dados do formulario de cadastro/edicao de categoria. */
+@Getter
+@Setter
+@NoArgsConstructor
+@ValorUnico(atributo = "nome", verificador = NomeCategoriaUnicoVerificador.class,
+            message = "Já existe uma categoria com este nome")
 public class CategoriaRequest {
 
-    @NotBlank(message = "O nome da categoria é obrigatório.")
-    @Size(max = 100, message = "O nome não pode exceder 100 caracteres.")
+    /** Preenchido apenas na edicao (usado para nao comparar o nome com o proprio registro). */
+    private Long id;
+
+    @NotBlank(message = "O nome é obrigatório")
+    @Size(min = 3, max = 100, message = "O nome deve ter entre 3 e 100 caracteres")
     private String nome;
 
-    @Size(max = 255, message = "A descrição não pode exceder 255 caracteres.")
+    @Size(max = 500, message = "A descrição deve ter no máximo 500 caracteres")
     private String descricao;
-
-    // Getters e Setters
-    public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
-    public String getDescricao() { return descricao; }
-    public void setDescricao(String descricao) { this.descricao = descricao; }
 }

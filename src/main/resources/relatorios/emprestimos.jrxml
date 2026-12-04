@@ -1,166 +1,142 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
-              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
-              name="emprestimos" pageWidth="595" pageHeight="842" columnWidth="555"
-              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
-
-    <queryString>
-        <![CDATA[
-            SELECT e.id,
-                   CASE
-                       WHEN e.nome_requisitante IS NOT NULL AND e.matricula_requisitante IS NOT NULL
-                           THEN e.nome_requisitante || ' (Mat: ' || e.matricula_requisitante || ')'
-                       WHEN e.nome_requisitante IS NOT NULL
-                           THEN e.nome_requisitante
-                       ELSE COALESCE(u.nome, 'Não informado')
-                   END AS requisitante,
-                   COALESCE(
-                       STRING_AGG(
-                           CASE
-                               WHEN eq.descricao IS NOT NULL AND eq.patrimonio IS NOT NULL AND TRIM(eq.patrimonio) != ''
-                                   THEN eq.descricao || ' (Pat: ' || eq.patrimonio || ')'
-                               ELSE eq.descricao
-                           END,
-                           ', '
-                       ),
-                       'Sem itens'
-                   ) AS equipamentos,
-                   e.data_emprestimo,
-                   e.data_devolucao,
-                   e.status
-            FROM emprestimo e
-            LEFT JOIN usuario u ON e.usuario_id = u.id
-            LEFT JOIN item_emprestimo ie ON ie.emprestimo_id = e.id
-            LEFT JOIN equipamento eq ON ie.equipamento_id = eq.id
-            GROUP BY e.id, e.nome_requisitante, e.matricula_requisitante, u.nome, e.data_emprestimo, e.data_devolucao, e.status
-            ORDER BY e.id DESC
-        ]]>
-    </queryString>
-
-    <field name="id" class="java.lang.Long"/>
-    <field name="requisitante" class="java.lang.String"/>
-    <field name="equipamentos" class="java.lang.String"/>
-    <field name="data_emprestimo" class="java.sql.Date"/>
-    <field name="data_devolucao" class="java.sql.Timestamp"/>
-    <field name="status" class="java.lang.String"/>
-
-    <title>
-        <band height="55" splitType="Stretch">
-            <staticText>
-                <reportElement x="0" y="0" width="555" height="28"/>
-                <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font size="16" isBold="true"/>
-                </textElement>
-                <text><![CDATA[IFTM - Relatório Geral de Empréstimos]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="0" y="28" width="555" height="18"/>
-                <textElement textAlignment="Center" verticalAlignment="Middle">
-                    <font size="10"/>
-                </textElement>
-                <text><![CDATA[Sistema de Gestão de Empréstimos de Equipamentos de Laboratório]]></text>
-            </staticText>
-            <line>
-                <reportElement x="0" y="50" width="555" height="1"/>
-            </line>
-        </band>
-    </title>
-
-    <columnHeader>
-        <band height="25" splitType="Stretch">
-            <staticText>
-                <reportElement mode="Opaque" x="0" y="0" width="30" height="22" backcolor="#E5E7EB"/>
-                <box leftPadding="4"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
-                <text><![CDATA[ID]]></text>
-            </staticText>
-            <staticText>
-                <reportElement mode="Opaque" x="30" y="0" width="145" height="22" backcolor="#E5E7EB"/>
-                <box leftPadding="4"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
-                <text><![CDATA[Aluno / Requisitante]]></text>
-            </staticText>
-            <staticText>
-                <reportElement mode="Opaque" x="175" y="0" width="145" height="22" backcolor="#E5E7EB"/>
-                <box leftPadding="4"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
-                <text><![CDATA[Equipamento(s)]]></text>
-            </staticText>
-            <staticText>
-                <reportElement mode="Opaque" x="320" y="0" width="70" height="22" backcolor="#E5E7EB"/>
-                <box leftPadding="4"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
-                <text><![CDATA[Saída]]></text>
-            </staticText>
-            <staticText>
-                <reportElement mode="Opaque" x="390" y="0" width="90" height="22" backcolor="#E5E7EB"/>
-                <box leftPadding="4"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
-                <text><![CDATA[Devolução]]></text>
-            </staticText>
-            <staticText>
-                <reportElement mode="Opaque" x="480" y="0" width="75" height="22" backcolor="#E5E7EB"/>
-                <box leftPadding="4"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
-                <text><![CDATA[Status]]></text>
-            </staticText>
-        </band>
-    </columnHeader>
-
-    <detail>
-        <band height="22" splitType="Stretch">
-            <textField isBlankWhenNull="true" textAdjust="StretchHeight">
-                <reportElement stretchType="ElementGroupHeight" x="0" y="0" width="30" height="22"/>
-                <box leftPadding="4" topPadding="2" bottomPadding="2"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9"/></textElement>
-                <textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
-            </textField>
-            <textField isBlankWhenNull="true" textAdjust="StretchHeight">
-                <reportElement stretchType="ElementGroupHeight" x="30" y="0" width="145" height="22"/>
-                <box leftPadding="4" topPadding="2" bottomPadding="2"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9"/></textElement>
-                <textFieldExpression><![CDATA[$F{requisitante}]]></textFieldExpression>
-            </textField>
-            <textField isBlankWhenNull="true" textAdjust="StretchHeight">
-                <reportElement stretchType="ElementGroupHeight" x="175" y="0" width="145" height="22"/>
-                <box leftPadding="4" topPadding="2" bottomPadding="2"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9"/></textElement>
-                <textFieldExpression><![CDATA[$F{equipamentos}]]></textFieldExpression>
-            </textField>
-            <textField pattern="dd/MM/yyyy" isBlankWhenNull="true" textAdjust="StretchHeight">
-                <reportElement stretchType="ElementGroupHeight" x="320" y="0" width="70" height="22"/>
-                <box leftPadding="4" topPadding="2" bottomPadding="2"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9"/></textElement>
-                <textFieldExpression><![CDATA[$F{data_emprestimo}]]></textFieldExpression>
-            </textField>
-            <textField pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true" textAdjust="StretchHeight">
-                <reportElement stretchType="ElementGroupHeight" x="390" y="0" width="90" height="22"/>
-                <box leftPadding="4" topPadding="2" bottomPadding="2"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9"/></textElement>
-                <textFieldExpression><![CDATA[$F{data_devolucao}]]></textFieldExpression>
-            </textField>
-            <textField isBlankWhenNull="true" textAdjust="StretchHeight">
-                <reportElement stretchType="ElementGroupHeight" x="480" y="0" width="75" height="22"/>
-                <box leftPadding="4" topPadding="2" bottomPadding="2"><pen lineWidth="0.5"/></box>
-                <textElement verticalAlignment="Middle"><font size="9"/></textElement>
-                <textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
-            </textField>
-        </band>
-    </detail>
-
-    <pageFooter>
-        <band height="20">
-            <textField>
-                <reportElement x="435" y="0" width="80" height="20"/>
-                <textElement textAlignment="Right"/>
-                <textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></textFieldExpression>
-            </textField>
-            <textField evaluationTime="Report">
-                <reportElement x="515" y="0" width="40" height="20"/>
-                <textElement textAlignment="Left"/>
-                <textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
-            </textField>
-        </band>
-    </pageFooter>
+<!-- Relatorio principal: dados mestres de cada emprestimo + sub-relatorio itens_emprestimo (1:N). -->
+<jasperReport name="emprestimos" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="25" bottomMargin="25" whenNoDataType="NoDataSection">
+	<style name="Base" default="true" fontSize="10.0"/>
+	<style name="Rotulo" style="Base" bold="true" forecolor="#374151"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String">
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
+	</parameter>
+	<query language="sql"><![CDATA[SELECT e.id,
+       e.nome_requisitante,
+       e.matricula_requisitante,
+       COALESCE(u.nome, 'Não informado') AS responsavel,
+       e.data_emprestimo,
+       e.data_devolucao_prevista,
+       e.data_devolucao,
+       CASE
+           WHEN e.status = 'EMPRESTADO' AND e.data_devolucao_prevista < CURRENT_DATE THEN 'ATRASADO'
+           ELSE e.status
+       END AS situacao,
+       e.observacoes
+  FROM emprestimo e
+  LEFT JOIN usuario u ON u.id = e.usuario_id
+ ORDER BY e.data_emprestimo DESC, e.id DESC]]></query>
+	<field name="id" class="java.lang.Long"/>
+	<field name="nome_requisitante" class="java.lang.String"/>
+	<field name="matricula_requisitante" class="java.lang.String"/>
+	<field name="responsavel" class="java.lang.String"/>
+	<field name="data_emprestimo" class="java.util.Date"/>
+	<field name="data_devolucao_prevista" class="java.util.Date"/>
+	<field name="data_devolucao" class="java.sql.Timestamp"/>
+	<field name="situacao" class="java.lang.String"/>
+	<field name="observacoes" class="java.lang.String"/>
+	<variable name="emAberto" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA["DEVOLVIDO".equals($F{situacao}) ? 0 : 1]]></expression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<variable name="atrasados" calculation="Sum" class="java.lang.Integer">
+		<expression><![CDATA["ATRASADO".equals($F{situacao}) ? 1 : 0]]></expression>
+		<initialValueExpression><![CDATA[0]]></initialValueExpression>
+	</variable>
+	<title height="78">
+		<element kind="rectangle" x="0" y="0" width="555" height="58" forecolor="#15803D" backcolor="#15803D" mode="Opaque"/>
+		<element kind="staticText" x="12" y="6" width="531" height="24" fontSize="17.0" bold="true" forecolor="#FFFFFF">
+			<text><![CDATA[Relatório de Empréstimos de Equipamentos]]></text>
+		</element>
+		<element kind="staticText" x="12" y="30" width="531" height="16" fontSize="10.0" forecolor="#DCFCE7">
+			<text><![CDATA[Laboratório IFTM - Campus Avançado Uberaba Parque Tecnológico]]></text>
+		</element>
+		<element kind="textField" x="300" y="62" width="255" height="14" hTextAlign="Right" fontSize="8.0" forecolor="#6B7280">
+			<expression><![CDATA["Emitido em: " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></expression>
+		</element>
+	</title>
+	<detail>
+		<band height="112" splitType="Prevent">
+			<element kind="frame" x="0" y="4" width="555" height="22" mode="Opaque" backcolor="#F3F4F6">
+				<element kind="textField" x="8" y="0" width="300" height="22" vTextAlign="Middle" fontSize="11.0" bold="true" forecolor="#111827">
+					<expression><![CDATA["Empréstimo nº " + $F{id}]]></expression>
+				</element>
+				<element kind="staticText" x="397" y="3" width="150" height="16" mode="Opaque" hTextAlign="Center" vTextAlign="Middle" fontSize="9.0" bold="true" forecolor="#FFFFFF" backcolor="#2563EB">
+					<printWhenExpression><![CDATA["EMPRESTADO".equals($F{situacao})]]></printWhenExpression>
+					<text><![CDATA[EM ABERTO]]></text>
+				</element>
+				<element kind="staticText" x="397" y="3" width="150" height="16" mode="Opaque" hTextAlign="Center" vTextAlign="Middle" fontSize="9.0" bold="true" forecolor="#FFFFFF" backcolor="#DC2626">
+					<printWhenExpression><![CDATA["ATRASADO".equals($F{situacao})]]></printWhenExpression>
+					<text><![CDATA[ATRASADO]]></text>
+				</element>
+				<element kind="staticText" x="397" y="3" width="150" height="16" mode="Opaque" hTextAlign="Center" vTextAlign="Middle" fontSize="9.0" bold="true" forecolor="#FFFFFF" backcolor="#047857">
+					<printWhenExpression><![CDATA["DEVOLVIDO".equals($F{situacao})]]></printWhenExpression>
+					<text><![CDATA[DEVOLVIDO]]></text>
+				</element>
+				<box>
+					<leftPen lineWidth="3.0" lineColor="#15803D"/>
+				</box>
+			</element>
+			<element kind="staticText" x="8" y="30" width="80" height="14" style="Rotulo">
+				<text><![CDATA[Requisitante:]]></text>
+			</element>
+			<element kind="textField" x="88" y="30" width="467" height="14" textAdjust="StretchHeight" blankWhenNull="true">
+				<expression><![CDATA[($F{nome_requisitante} == null ? "Não informado" : $F{nome_requisitante})
++ ($F{matricula_requisitante} == null ? "" : "  (Matrícula: " + $F{matricula_requisitante} + ")")]]></expression>
+			</element>
+			<element kind="staticText" x="8" y="46" width="80" height="14" style="Rotulo">
+				<text><![CDATA[Liberado por:]]></text>
+			</element>
+			<element kind="textField" x="88" y="46" width="467" height="14" blankWhenNull="true">
+				<expression><![CDATA[$F{responsavel}]]></expression>
+			</element>
+			<element kind="staticText" x="8" y="62" width="80" height="14" style="Rotulo">
+				<text><![CDATA[Retirada:]]></text>
+			</element>
+			<element kind="textField" x="88" y="62" width="80" height="14" pattern="dd/MM/yyyy" blankWhenNull="true">
+				<expression><![CDATA[$F{data_emprestimo}]]></expression>
+			</element>
+			<element kind="staticText" x="175" y="62" width="60" height="14" style="Rotulo">
+				<text><![CDATA[Previsão:]]></text>
+			</element>
+			<element kind="textField" x="235" y="62" width="80" height="14" pattern="dd/MM/yyyy" blankWhenNull="true">
+				<expression><![CDATA[$F{data_devolucao_prevista}]]></expression>
+			</element>
+			<element kind="staticText" x="322" y="62" width="70" height="14" style="Rotulo">
+				<text><![CDATA[Devolvido:]]></text>
+			</element>
+			<element kind="textField" x="392" y="62" width="163" height="14">
+				<expression><![CDATA[$F{data_devolucao} == null ? "Pendente" : new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format($F{data_devolucao})]]></expression>
+			</element>
+			<element kind="textField" positionType="Float" x="8" y="78" width="547" height="14" textAdjust="StretchHeight" italic="true" forecolor="#4B5563">
+				<printWhenExpression><![CDATA[$F{observacoes} != null && !$F{observacoes}.trim().isEmpty()]]></printWhenExpression>
+				<expression><![CDATA["Observações: " + $F{observacoes}]]></expression>
+			</element>
+			<element kind="subreport" positionType="Float" x="20" y="94" width="515" height="14" removeLineWhenBlank="true">
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<expression><![CDATA[$P{SUBREPORT_DIR} + "itens_emprestimo.jasper"]]></expression>
+				<parameter name="EMPRESTIMO_ID">
+					<expression><![CDATA[$F{id}]]></expression>
+				</parameter>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="22">
+		<element kind="line" x="0" y="4" width="555" height="1" forecolor="#D1D5DB"/>
+		<element kind="staticText" x="0" y="8" width="300" height="12" fontSize="8.0" forecolor="#6B7280">
+			<text><![CDATA[Sistema de Gestão de Empréstimos - IFTM]]></text>
+		</element>
+		<element kind="textField" x="355" y="8" width="160" height="12" hTextAlign="Right" fontSize="8.0" forecolor="#6B7280">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" x="515" y="8" width="40" height="12" evaluationTime="Report" fontSize="8.0" forecolor="#6B7280">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="36">
+		<element kind="line" x="0" y="8" width="555" height="1" forecolor="#15803D"/>
+		<element kind="textField" x="0" y="14" width="555" height="16" bold="true" forecolor="#111827">
+			<expression><![CDATA["Total de empréstimos: " + $V{REPORT_COUNT} + "   |   Em aberto: " + $V{emAberto} + " (atrasados: " + $V{atrasados} + ")   |   Devolvidos: " + ($V{REPORT_COUNT} - $V{emAberto})]]></expression>
+		</element>
+	</summary>
+	<noData height="30">
+		<element kind="staticText" x="0" y="8" width="555" height="16" hTextAlign="Center" italic="true">
+			<text><![CDATA[Nenhum empréstimo cadastrado.]]></text>
+		</element>
+	</noData>
 </jasperReport>

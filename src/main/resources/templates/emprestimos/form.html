@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Novo empréstimo</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="formulario" id="main" class="flex-1 w-full max-w-4xl mx-auto px-4 py-8">
+
+        <h1 class="text-2xl font-semibold text-slate-800">Novo empréstimo</h1>
+        <p class="text-sm text-slate-500">
+            O aluno não precisa de cadastro: informe o nome e a matrícula. O funcionário logado fica registrado como responsável.
+        </p>
+
+        <form th:hx-post="@{/emprestimos}" th:object="${emprestimoRequest}" novalidate
+              class="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+
+            <div th:replace="~{components/forms :: errosGlobais}"></div>
+
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500 mb-3">Aluno</h2>
+            <div class="grid gap-x-4 sm:grid-cols-3">
+                <div class="sm:col-span-2">
+                    <div th:replace="~{components/forms :: texto(rotulo='Nome completo', campo='nomeRequisitante', placeholder='Ex.: Maria Oliveira', tamanhoMaximo=100)}"></div>
+                </div>
+                <div th:replace="~{components/forms :: texto(rotulo='Matrícula', campo='matriculaRequisitante', placeholder='Somente números', tamanhoMaximo=20)}"></div>
+            </div>
+
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500 mb-3 mt-2">Prazo</h2>
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                <div th:replace="~{components/forms :: data(rotulo='Data do empréstimo', campo='dataEmprestimo', dataMaxima='today')}"></div>
+                <div th:replace="~{components/forms :: data(rotulo='Devolução prevista', campo='dataDevolucaoPrevista', dataMinima='today')}"></div>
+            </div>
+            <p class="-mt-3 mb-5 text-xs text-slate-500" th:text="|Prazo máximo de ${prazoMaximo} dias a partir da data do empréstimo.|">Prazo máximo</p>
+
+            <!-- Equipamentos disponíveis -->
+            <div class="flex items-baseline justify-between mb-3 mt-2">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Equipamentos</h2>
+                <span class="text-xs text-slate-500" th:text="|Selecione de 1 a ${maximoEquipamentos}|">Selecione</span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(equipamentosDisponiveis)}"
+                 class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                Nenhum equipamento disponível no momento (todos estão emprestados, em manutenção ou inativos).
+            </div>
+
+            <div th:unless="${#lists.isEmpty(equipamentosDisponiveis)}"
+                 th:classappend="${#fields.hasErrors('equipamentosIds')} ? 'border-red-400 bg-red-50' : 'border-slate-200'"
+                 class="grid gap-2 sm:grid-cols-2 max-h-80 overflow-y-auto rounded-lg border p-3">
+                <label th:each="equipamento : ${equipamentosDisponiveis}"
+                       class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 cursor-pointer hover:border-blue-400 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                    <input type="checkbox" name="equipamentosIds" th:value="${equipamento.id}"
+                           th:checked="${#lists.contains(emprestimoRequest.equipamentosIds, equipamento.id)}"
+                           class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                    <span>
+                        <span class="block font-medium text-slate-800" th:text="${equipamento.descricao}">Notebook</span>
+                        <span class="block text-xs text-slate-500">
+                            <span class="font-mono" th:text="${equipamento.patrimonio}">IFTM-001</span>
+                            &middot; <span th:text="${equipamento.categoria.nome}">Informática</span>
+                        </span>
+                    </span>
+                </label>
+            </div>
+            <p th:each="erro : ${#fields.errors('equipamentosIds')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+
+            <div class="mt-5">
+                <div th:replace="~{components/forms :: areaTexto(rotulo='Observações', campo='observacoes', placeholder='Ex.: entregue com carregador e mouse (opcional)')}"></div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <a th:href="@{/emprestimos}" th:hx-get="@{/emprestimos}" hx-push-url="true"
+                   class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</a>
+                <button type="submit" th:disabled="${#lists.isEmpty(equipamentosDisponiveis)}"
+                        class="px-5 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800 disabled:bg-slate-300 disabled:cursor-not-allowed">
+                    Registrar empréstimo
+                </button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

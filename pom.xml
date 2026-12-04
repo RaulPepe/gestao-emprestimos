@@ -77,7 +77,7 @@
 			<version>7.1.0</version>
 		</dependency>
 
-		<!-- Dependências da arquitetura do professor (Argon2 + HTMX Spring Boot) -->
+		<!-- Argon2 (hash de senhas) e integracao htmx + Spring MVC -->
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk18on</artifactId>
@@ -86,7 +86,9 @@
 		<dependency>
 			<groupId>io.github.wimdeblauwe</groupId>
 			<artifactId>htmx-spring-boot-thymeleaf</artifactId>
-			<version>3.3.0</version>
+			<!-- 3.6.x: ultima linha compativel com Spring Boot 3.2 que tem o HtmxViewResolver
+			     (nomes de view redirect:htmx:location:/url) -->
+			<version>3.6.3</version>
 		</dependency>
 	</dependencies>
 	<build>

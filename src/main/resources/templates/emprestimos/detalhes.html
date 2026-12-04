@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Empréstimo</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="conteudo" id="main" class="flex-1 w-full max-w-4xl mx-auto px-4 py-8">
+
+        <a th:href="@{/emprestimos}" th:hx-get="@{/emprestimos}" hx-push-url="true"
+           class="text-sm text-blue-700 hover:underline cursor-pointer">&larr; Voltar para empréstimos</a>
+
+        <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-semibold text-slate-800" th:text="|Empréstimo nº ${emprestimo.id}|">Empréstimo nº 1</h1>
+                <span th:replace="~{emprestimos/fragments/situacao :: etiqueta(${emprestimo})}"></span>
+            </div>
+            <button th:if="${emprestimo.emAberto}" type="button"
+                    th:hx-post="@{/emprestimos/{id}/devolucao(id=${emprestimo.id})}"
+                    th:attr="data-confirmar=${'Confirma a devolução de ' + #lists.size(emprestimo.itens) + ' equipamento(s) por ' + emprestimo.nomeRequisitante + '?'}"
+                    data-confirmar-titulo="Registrar devolução?" data-confirmar-botao="Registrar devolução"
+                    data-confirmar-cor="#047857"
+                    class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-medium hover:bg-emerald-800">
+                Registrar devolução
+            </button>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            <section class="rounded-xl bg-white border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Aluno</h2>
+                <p class="mt-2 font-medium text-slate-800" th:text="${emprestimo.nomeRequisitante}">Aluno</p>
+                <p class="text-sm text-slate-600" th:text="|Matrícula ${emprestimo.matriculaRequisitante}|">Matrícula</p>
+            </section>
+
+            <section class="rounded-xl bg-white border border-slate-200 p-5 shadow-sm">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Datas</h2>
+                <dl class="mt-2 grid grid-cols-2 gap-y-1 text-sm">
+                    <dt class="text-slate-500">Retirada</dt>
+                    <dd class="text-slate-800" th:text="${#temporals.format(emprestimo.dataEmprestimo, 'dd/MM/yyyy')}">01/12/2026</dd>
+                    <dt class="text-slate-500">Devolução prevista</dt>
+                    <dd th:classappend="${emprestimo.atrasado} ? 'text-red-600 font-medium' : 'text-slate-800'"
+                        th:text="${#temporals.format(emprestimo.dataDevolucaoPrevista, 'dd/MM/yyyy')}">08/12/2026</dd>
+                    <dt class="text-slate-500">Devolvido em</dt>
+                    <dd class="text-slate-800"
+                        th:text="${emprestimo.dataDevolucao != null} ? ${#temporals.format(emprestimo.dataDevolucao, 'dd/MM/yyyy HH:mm')} : 'Pendente'">Pendente</dd>
+                    <dt class="text-slate-500">Registrado em</dt>
+                    <dd class="text-slate-800" th:text="${#temporals.format(emprestimo.dataSolicitacao, 'dd/MM/yyyy HH:mm')}">01/12/2026 08:00</dd>
+                </dl>
+            </section>
+        </div>
+
+        <section class="mt-4 rounded-xl bg-white border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Liberado por</h2>
+            <p th:if="${emprestimo.usuario != null}" class="mt-2 text-slate-800"
+               th:text="${emprestimo.usuario.nome + ' (' + emprestimo.usuario.username + ')'}">Funcionário</p>
+            <p th:if="${emprestimo.usuario == null}" class="mt-2 text-slate-500">Não informado</p>
+            <th:block th:if="${emprestimo.observacoes != null}">
+                <h2 class="mt-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Observações</h2>
+                <p class="mt-2 text-slate-700 whitespace-pre-line" th:text="${emprestimo.observacoes}">Observações</p>
+            </th:block>
+        </section>
+
+        <!-- Itens (relação 1:N) -->
+        <section class="mt-4 rounded-xl bg-white border border-slate-200 shadow-sm overflow-x-auto">
+            <h2 class="px-5 pt-5 text-sm font-semibold uppercase tracking-wide text-slate-500"
+                th:text="|Equipamentos (${#lists.size(emprestimo.itens)})|">Equipamentos</h2>
+            <table class="mt-3 min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-5 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Patrimônio</th>
+                        <th class="px-5 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Equipamento</th>
+                        <th class="px-5 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Categoria</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr th:each="item : ${emprestimo.itens}">
+                        <td class="px-5 py-2 font-mono text-sm text-slate-800" th:text="${item.equipamento.patrimonio}">IFTM-001</td>
+                        <td class="px-5 py-2 text-slate-800" th:text="${item.equipamento.descricao}">Notebook</td>
+                        <td class="px-5 py-2 text-sm text-slate-600" th:text="${item.equipamento.categoria.nome}">Informática</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

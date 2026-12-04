@@ -1,12 +1,20 @@
 package web.gestaoemprestimos.equipamento;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import web.gestaoemprestimos.common.enums.StatusEquipamento;
-
 import java.util.List;
 
-public interface EquipamentoRepository extends JpaRepository<Equipamento, Long> {
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-    List<Equipamento> findByStatus(StatusEquipamento status);
+import web.gestaoemprestimos.common.enums.StatusEquipamento;
 
+public interface EquipamentoRepository extends JpaRepository<Equipamento, Long>,
+                                               JpaSpecificationExecutor<Equipamento> {
+
+    List<Equipamento> findByStatusOrderByCategoriaNomeAscDescricaoAsc(StatusEquipamento status);
+
+    long countByCategoriaId(Long categoriaId);
+
+    boolean existsByPatrimonioIgnoreCase(String patrimonio);
+
+    boolean existsByPatrimonioIgnoreCaseAndIdNot(String patrimonio, Long id);
 }

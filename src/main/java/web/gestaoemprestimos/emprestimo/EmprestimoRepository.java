@@ -1,14 +1,21 @@
 package web.gestaoemprestimos.emprestimo;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-import web.gestaoemprestimos.common.enums.StatusEmprestimo;
-import web.gestaoemprestimos.usuario.Usuario;
+import java.time.LocalDate;
+import java.util.Optional;
 
-@Repository
-public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
-    Page<Emprestimo> findByUsuario(Usuario usuario, Pageable pageable);
-    Page<Emprestimo> findByStatus(StatusEmprestimo status, Pageable pageable);
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
+import web.gestaoemprestimos.common.enums.StatusEmprestimo;
+
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long>,
+                                              JpaSpecificationExecutor<Emprestimo> {
+
+    long countByStatus(StatusEmprestimo status);
+
+    long countByStatusAndDataDevolucaoPrevistaBefore(StatusEmprestimo status, LocalDate data);
+
+    /** Emprestimo em aberto e vencido de um aluno (usado para bloquear novos emprestimos). */
+    Optional<Emprestimo> findFirstByMatriculaRequisitanteAndStatusAndDataDevolucaoPrevistaBeforeOrderByDataDevolucaoPrevistaAsc(
+            String matricula, StatusEmprestimo status, LocalDate data);
 }

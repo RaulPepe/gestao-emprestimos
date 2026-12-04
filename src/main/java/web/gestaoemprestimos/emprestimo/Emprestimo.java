@@ -1,14 +1,31 @@
 package web.gestaoemprestimos.emprestimo;
 
-import jakarta.persistence.*;
-import web.gestaoemprestimos.usuario.Usuario;
-import web.gestaoemprestimos.common.enums.StatusEmprestimo;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import web.gestaoemprestimos.common.enums.StatusEmprestimo;
+import web.gestaoemprestimos.usuario.Usuario;
+
+/**
+ * Retirada de um ou mais equipamentos por um aluno (identificado por nome e
+ * matricula, sem login). Um emprestimo possui varios itens (1:N).
+ */
 @Entity
 @Table(name = "emprestimo")
 public class Emprestimo {
@@ -17,81 +34,154 @@ public class Emprestimo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Dados do aluno/requisitante (sem necessidade de cadastro no sistema)
     @Column(name = "nome_requisitante", length = 100)
     private String nomeRequisitante;
 
     @Column(name = "matricula_requisitante", length = 50)
     private String matriculaRequisitante;
 
-    // Datas originais (usadas no ecrã HTML)
-    @Column(name = "data_emprestimo")
+    /** Dia em que os equipamentos foram retirados. */
+    @Column(name = "data_emprestimo", nullable = false)
     private LocalDate dataEmprestimo;
 
-    // Datas avançadas exigidas pelo Service do professor
-    @Column(name = "data_solicitacao")
+    /** Dia combinado para a devolucao. */
+    @Column(name = "data_devolucao_prevista", nullable = false)
+    private LocalDate dataDevolucaoPrevista;
+
+    /** Momento em que o emprestimo foi registrado no sistema. */
+    @Column(name = "data_solicitacao", nullable = false)
     private LocalDateTime dataSolicitacao;
 
-    @Column(name = "data_aprovacao")
-    private LocalDateTime dataAprovacao;
-
+    /** Momento em que os equipamentos foram devolvidos (nulo enquanto em aberto). */
     @Column(name = "data_devolucao")
     private LocalDateTime dataDevolucao;
 
-    // Funcionário ou Admin logado que realizou o empréstimo
+    /** Funcionario ou administrador que liberou o emprestimo. */
     @ManyToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
 
     @Enumerated(EnumType.STRING)
-    private StatusEmprestimo status;
+    @Column(nullable = false, length = 30)
+    private StatusEmprestimo status = StatusEmprestimo.EMPRESTADO;
 
+    @Column(columnDefinition = "TEXT")
     private String observacoes;
 
-    // Lista de equipamentos deste empréstimo
     @OneToMany(mappedBy = "emprestimo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<ItemEmprestimo> itens = new ArrayList<>();
 
-    public Emprestimo() {}
+    public Emprestimo() {
+    }
 
     public void adicionarItem(ItemEmprestimo item) {
-        this.itens.add(item);
+        itens.add(item);
         item.setEmprestimo(this);
     }
 
-    // ==========================================
-    // GETTERS E SETTERS
-    // ==========================================
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public boolean isEmAberto() {
+        return status == StatusEmprestimo.EMPRESTADO;
+    }
 
-    public String getNomeRequisitante() { return nomeRequisitante; }
-    public void setNomeRequisitante(String nomeRequisitante) { this.nomeRequisitante = nomeRequisitante; }
+    /** Em aberto e com a data prevista de devolucao ja vencida. */
+    public boolean isAtrasado() {
+        return isEmAberto() && dataDevolucaoPrevista != null && dataDevolucaoPrevista.isBefore(LocalDate.now());
+    }
 
-    public String getMatriculaRequisitante() { return matriculaRequisitante; }
-    public void setMatriculaRequisitante(String matriculaRequisitante) { this.matriculaRequisitante = matriculaRequisitante; }
+    public long getDiasAtraso() {
+        return isAtrasado() ? ChronoUnit.DAYS.between(dataDevolucaoPrevista, LocalDate.now()) : 0;
+    }
 
-    public LocalDate getDataEmprestimo() { return dataEmprestimo; }
-    public void setDataEmprestimo(LocalDate dataEmprestimo) { this.dataEmprestimo = dataEmprestimo; }
+    /** Texto exibido nas telas: "Em aberto", "Atrasado" ou "Devolvido". */
+    public String getSituacao() {
+        return isAtrasado() ? "Atrasado" : status.getDescricao();
+    }
 
-    public LocalDateTime getDataSolicitacao() { return dataSolicitacao; }
-    public void setDataSolicitacao(LocalDateTime dataSolicitacao) { this.dataSolicitacao = dataSolicitacao; }
+    public Long getId() {
+        return id;
+    }
 
-    public LocalDateTime getDataAprovacao() { return dataAprovacao; }
-    public void setDataAprovacao(LocalDateTime dataAprovacao) { this.dataAprovacao = dataAprovacao; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public LocalDateTime getDataDevolucao() { return dataDevolucao; }
-    public void setDataDevolucao(LocalDateTime dataDevolucao) { this.dataDevolucao = dataDevolucao; }
+    public String getNomeRequisitante() {
+        return nomeRequisitante;
+    }
 
-    public Usuario getUsuario() { return usuario; }
-    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+    public void setNomeRequisitante(String nomeRequisitante) {
+        this.nomeRequisitante = nomeRequisitante;
+    }
 
-    public StatusEmprestimo getStatus() { return status; }
-    public void setStatus(StatusEmprestimo status) { this.status = status; }
+    public String getMatriculaRequisitante() {
+        return matriculaRequisitante;
+    }
 
-    public String getObservacoes() { return observacoes; }
-    public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
+    public void setMatriculaRequisitante(String matriculaRequisitante) {
+        this.matriculaRequisitante = matriculaRequisitante;
+    }
 
-    public List<ItemEmprestimo> getItens() { return itens; }
-    public void setItens(List<ItemEmprestimo> itens) { this.itens = itens; }
+    public LocalDate getDataEmprestimo() {
+        return dataEmprestimo;
+    }
+
+    public void setDataEmprestimo(LocalDate dataEmprestimo) {
+        this.dataEmprestimo = dataEmprestimo;
+    }
+
+    public LocalDate getDataDevolucaoPrevista() {
+        return dataDevolucaoPrevista;
+    }
+
+    public void setDataDevolucaoPrevista(LocalDate dataDevolucaoPrevista) {
+        this.dataDevolucaoPrevista = dataDevolucaoPrevista;
+    }
+
+    public LocalDateTime getDataSolicitacao() {
+        return dataSolicitacao;
+    }
+
+    public void setDataSolicitacao(LocalDateTime dataSolicitacao) {
+        this.dataSolicitacao = dataSolicitacao;
+    }
+
+    public LocalDateTime getDataDevolucao() {
+        return dataDevolucao;
+    }
+
+    public void setDataDevolucao(LocalDateTime dataDevolucao) {
+        this.dataDevolucao = dataDevolucao;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
+    }
+
+    public StatusEmprestimo getStatus() {
+        return status;
+    }
+
+    public void setStatus(StatusEmprestimo status) {
+        this.status = status;
+    }
+
+    public String getObservacoes() {
+        return observacoes;
+    }
+
+    public void setObservacoes(String observacoes) {
+        this.observacoes = observacoes;
+    }
+
+    public List<ItemEmprestimo> getItens() {
+        return itens;
+    }
+
+    public void setItens(List<ItemEmprestimo> itens) {
+        this.itens = itens;
+    }
 }

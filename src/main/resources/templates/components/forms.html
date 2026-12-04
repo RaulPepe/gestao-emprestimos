@@ -1,0 +1,83 @@
+<!--
+  Componentes de formulário. Devem ser usados dentro de um <form th:object="...">.
+  Parâmetros comuns:
+    rotulo  - texto do label
+    campo   - nome do atributo do objeto do formulário (usado no th:field)
+  Os erros de validação do backend (BindingResult) aparecem abaixo de cada campo.
+-->
+
+<!-- Campo de texto -->
+<div th:fragment="texto" class="mb-5" xmlns:th="http://www.thymeleaf.org"
+     th:with="temErro=${#fields.hasErrors('__${campo}__')}">
+    <label th:for="${campo}" th:text="${rotulo}" class="block text-sm font-medium text-slate-700 mb-1">Rótulo</label>
+    <input th:type="${tipo != null ? tipo : 'text'}" th:field="*{__${campo}__}"
+           th:placeholder="${placeholder}" th:attr="maxlength=${tamanhoMaximo}" autocomplete="off"
+           th:classappend="${temErro} ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'"
+           class="w-full rounded-lg border px-3 py-2 text-slate-800 focus:outline-none focus:ring-2" />
+    <p th:if="${dica != null and not temErro}" th:text="${dica}" class="mt-1 text-xs text-slate-500"></p>
+    <p th:each="erro : ${#fields.errors('__${campo}__')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+</div>
+
+<!-- Campo de senha -->
+<div th:fragment="senha" class="mb-5" xmlns:th="http://www.thymeleaf.org"
+     th:with="temErro=${#fields.hasErrors('__${campo}__')}">
+    <label th:for="${campo}" th:text="${rotulo}" class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
+    <input type="password" th:id="${campo}" th:name="${campo}" autocomplete="new-password"
+           th:classappend="${temErro} ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'"
+           class="w-full rounded-lg border px-3 py-2 text-slate-800 focus:outline-none focus:ring-2" />
+    <p th:if="${dica != null and not temErro}" th:text="${dica}" class="mt-1 text-xs text-slate-500"></p>
+    <p th:each="erro : ${#fields.errors('__${campo}__')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+</div>
+
+<!-- Área de texto -->
+<div th:fragment="areaTexto" class="mb-5" xmlns:th="http://www.thymeleaf.org"
+     th:with="temErro=${#fields.hasErrors('__${campo}__')}">
+    <label th:for="${campo}" th:text="${rotulo}" class="block text-sm font-medium text-slate-700 mb-1">Rótulo</label>
+    <textarea th:field="*{__${campo}__}" rows="3" th:placeholder="${placeholder}"
+              th:classappend="${temErro} ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'"
+              class="w-full rounded-lg border px-3 py-2 text-slate-800 focus:outline-none focus:ring-2"></textarea>
+    <p th:each="erro : ${#fields.errors('__${campo}__')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+</div>
+
+<!-- Data (Flatpickr). Parâmetros opcionais: dataMinima / dataMaxima (ex.: 'today') -->
+<div th:fragment="data" class="mb-5" xmlns:th="http://www.thymeleaf.org"
+     th:with="temErro=${#fields.hasErrors('__${campo}__')}">
+    <label th:for="${campo}" th:text="${rotulo}" class="block text-sm font-medium text-slate-700 mb-1">Data</label>
+    <input type="text" th:field="*{__${campo}__}" placeholder="dd/mm/aaaa" autocomplete="off"
+           th:attr="data-data-minima=${dataMinima},data-data-maxima=${dataMaxima}"
+           th:classappend="${temErro} ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'"
+           class="js-data w-full rounded-lg border px-3 py-2 text-slate-800 bg-white focus:outline-none focus:ring-2" />
+    <p th:each="erro : ${#fields.errors('__${campo}__')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+</div>
+
+<!--
+  Lista de seleção.
+    opcoes      - lista de objetos
+    valorOpcao  - nome do atributo usado como value (ex.: 'id')
+    textoOpcao  - nome do atributo exibido (ex.: 'nome')
+    textoVazio  - texto da primeira opção vazia
+-->
+<div th:fragment="selecao" class="mb-5" xmlns:th="http://www.thymeleaf.org"
+     th:with="temErro=${#fields.hasErrors('__${campo}__')}">
+    <label th:for="${campo}" th:text="${rotulo}" class="block text-sm font-medium text-slate-700 mb-1">Rótulo</label>
+    <select th:field="*{__${campo}__}"
+            th:classappend="${temErro} ? 'border-red-500 bg-red-50 focus:ring-red-400' : 'border-slate-300 focus:ring-blue-500'"
+            class="w-full rounded-lg border px-3 py-2 text-slate-800 bg-white focus:outline-none focus:ring-2">
+        <option value="" th:text="${textoVazio != null ? textoVazio : 'Selecione...'}">Selecione...</option>
+        <option th:each="opcao : ${opcoes}" th:value="${opcao.__${valorOpcao}__}"
+                th:text="${opcao.__${textoOpcao}__}">Opção</option>
+    </select>
+    <p th:each="erro : ${#fields.errors('__${campo}__')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+</div>
+
+<!-- Valor somente leitura -->
+<div th:fragment="estatico" class="mb-5" xmlns:th="http://www.thymeleaf.org">
+    <span th:text="${rotulo}" class="block text-sm font-medium text-slate-700 mb-1">Rótulo</span>
+    <div th:text="${valor}" class="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-slate-600">valor</div>
+</div>
+
+<!-- Erros globais do objeto (validações que não pertencem a um campo) -->
+<div th:fragment="errosGlobais" th:if="${#fields.hasGlobalErrors()}" xmlns:th="http://www.thymeleaf.org"
+     class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+    <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}"></p>
+</div>

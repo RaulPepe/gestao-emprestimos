@@ -1,34 +1,48 @@
 package web.gestaoemprestimos.equipamento;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import web.gestaoemprestimos.categoria.Categoria;
 import web.gestaoemprestimos.common.enums.StatusEquipamento;
 
+/** Item patrimoniado do laboratorio. Pertence a uma categoria (N:1). */
 @Entity
+@Table(name = "equipamento")
 public class Equipamento {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 50)
     private String patrimonio;
-    
+
+    @Column(nullable = false, length = 150)
     private String descricao;
 
     @ManyToOne
-    @JoinColumn(name = "categoria_id")
+    @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
 
     @Enumerated(EnumType.STRING)
-    private StatusEquipamento status;
+    @Column(nullable = false, length = 30)
+    private StatusEquipamento status = StatusEquipamento.DISPONIVEL;
 
-    // Construtor vazio (obrigatório para o Spring)
     public Equipamento() {
     }
 
-    // ==========================================
-    // GETTERS E SETTERS (O que resolve o Erro 500)
-    // ==========================================
+    public boolean isDisponivel() {
+        return status == StatusEquipamento.DISPONIVEL;
+    }
+
     public Long getId() {
         return id;
     }

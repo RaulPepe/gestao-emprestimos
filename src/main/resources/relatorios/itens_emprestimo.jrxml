@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sub-relatorio (1:N): itens de UM emprestimo. Recebe EMPRESTIMO_ID do relatorio principal. -->
+<jasperReport name="itens_emprestimo" pageWidth="515" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="515" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<style name="Base" default="true" fontSize="9.0"/>
+	<style name="Cabecalho" style="Base" bold="true" forecolor="#FFFFFF" backcolor="#15803D" mode="Opaque"/>
+	<style name="Linha" style="Base">
+		<conditionalStyle mode="Opaque" backcolor="#F0FDF4">
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<parameter name="EMPRESTIMO_ID" class="java.lang.Long"/>
+	<query language="sql"><![CDATA[SELECT eq.patrimonio,
+       eq.descricao,
+       c.nome AS categoria
+  FROM item_emprestimo ie
+  JOIN equipamento eq ON eq.id = ie.equipamento_id
+  JOIN categoria c ON c.id = eq.categoria_id
+ WHERE ie.emprestimo_id = $P{EMPRESTIMO_ID}
+ ORDER BY eq.patrimonio]]></query>
+	<field name="patrimonio" class="java.lang.String"/>
+	<field name="descricao" class="java.lang.String"/>
+	<field name="categoria" class="java.lang.String"/>
+	<columnHeader height="16">
+		<element kind="staticText" x="0" y="0" width="90" height="16" vTextAlign="Middle" style="Cabecalho">
+			<text><![CDATA[Patrimônio]]></text>
+			<box leftPadding="5"/>
+		</element>
+		<element kind="staticText" x="90" y="0" width="265" height="16" vTextAlign="Middle" style="Cabecalho">
+			<text><![CDATA[Equipamento]]></text>
+			<box leftPadding="5"/>
+		</element>
+		<element kind="staticText" x="355" y="0" width="160" height="16" vTextAlign="Middle" style="Cabecalho">
+			<text><![CDATA[Categoria]]></text>
+			<box leftPadding="5"/>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="16">
+			<element kind="textField" x="0" y="0" width="90" height="16" vTextAlign="Middle" textAdjust="StretchHeight" blankWhenNull="true" style="Linha">
+				<expression><![CDATA[$F{patrimonio}]]></expression>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.5" lineColor="#D1D5DB"/>
+				</box>
+			</element>
+			<element kind="textField" x="90" y="0" width="265" height="16" vTextAlign="Middle" textAdjust="StretchHeight" blankWhenNull="true" style="Linha">
+				<expression><![CDATA[$F{descricao}]]></expression>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.5" lineColor="#D1D5DB"/>
+				</box>
+			</element>
+			<element kind="textField" x="355" y="0" width="160" height="16" vTextAlign="Middle" textAdjust="StretchHeight" blankWhenNull="true" style="Linha">
+				<expression><![CDATA[$F{categoria}]]></expression>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.5" lineColor="#D1D5DB"/>
+				</box>
+			</element>
+		</band>
+	</detail>
+	<summary height="14">
+		<element kind="textField" x="0" y="2" width="515" height="12" hTextAlign="Right" fontSize="8.0" italic="true" forecolor="#4B5563">
+			<expression><![CDATA[$V{REPORT_COUNT} + ($V{REPORT_COUNT} == 1 ? " item emprestado" : " itens emprestados")]]></expression>
+		</element>
+	</summary>
+	<noData height="14">
+		<element kind="staticText" x="0" y="0" width="515" height="14" fontSize="8.0" italic="true" forecolor="#6B7280">
+			<text><![CDATA[Nenhum equipamento vinculado a este empréstimo.]]></text>
+		</element>
+	</noData>
+</jasperReport>

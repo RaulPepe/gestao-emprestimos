@@ -1,90 +1,123 @@
 <!DOCTYPE html>
-<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <title>Empréstimos</title>
 </head>
 <body>
-    <section layout:fragment="conteudo">
-        <div class="container mx-auto p-4 mt-4">
-            <div class="flex justify-between items-center mb-6">
-                <h1 class="text-3xl font-bold text-gray-800">Gestão de Empréstimos</h1>
-                
-                <div class="flex gap-4">
-                    <a th:href="@{/relatorios/emprestimos}" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded shadow transition flex items-center gap-2">
-                        📄 Gerar Relatório PDF
-                    </a>
-                    
-                    <a th:href="@{/emprestimos/novo}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow transition">
-                        + Novo Empréstimo
-                    </a>
-                </div>
+    <main layout:fragment="conteudo" th:fragment="conteudo" id="main" class="flex-1 w-full max-w-6xl mx-auto px-4 py-8">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-semibold text-slate-800">Empréstimos</h1>
+                <p class="text-sm text-slate-500">Retiradas e devoluções de equipamentos do laboratório.</p>
             </div>
-
-            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                <table class="min-w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-gray-100 text-gray-700 uppercase text-sm border-b">
-                            <th class="py-3 px-4">ID</th>
-                            <th class="py-3 px-4">Aluno / Requisitante</th>
-                            <th class="py-3 px-4">Equipamento(s)</th>
-                            <th class="py-3 px-4">Liberado por</th>
-                            <th class="py-3 px-4">Data Saída</th>
-                            <th class="py-3 px-4">Devolução</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4 text-center">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="emp : ${emprestimos}" class="border-b hover:bg-gray-50 transition">
-                            <td class="py-3 px-4 font-semibold" th:text="${emp.id}"></td>
-                            
-                            <td class="py-3 px-4">
-                                <div class="font-medium text-gray-800"
-                                     th:text="${emp.nomeRequisitante != null ? emp.nomeRequisitante : (emp.usuario != null ? emp.usuario.nome : 'Não informado')}"></div>
-                                <div th:if="${emp.matriculaRequisitante != null and !#strings.isEmpty(emp.matriculaRequisitante)}"
-                                     class="text-xs text-gray-500"
-                                     th:text="'Matrícula: ' + ${emp.matriculaRequisitante}"></div>
-                            </td>
-                            
-                            <td class="py-3 px-4">
-                                <div th:if="${emp.itens != null and !#lists.isEmpty(emp.itens)}" class="flex flex-wrap gap-1">
-                                    <span th:each="item : ${emp.itens}"
-                                          class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-medium px-2 py-0.5 rounded"
-                                          th:text="${item.equipamento?.descricao + (item.equipamento?.patrimonio != null ? ' (' + item.equipamento.patrimonio + ')' : '')}"></span>
-                                </div>
-                                <span th:if="${emp.itens == null or #lists.isEmpty(emp.itens)}" class="text-gray-400 text-xs italic">
-                                    Sem itens registados
-                                </span>
-                            </td>
-
-                            <td class="py-3 px-4 text-sm text-gray-600" th:text="${emp.usuario?.nome ?: '-'}"></td>
-                            <td class="py-3 px-4 text-sm" th:text="${emp.dataEmprestimo != null ? #temporals.format(emp.dataEmprestimo, 'dd/MM/yyyy') : '-'}"></td>
-                            <td class="py-3 px-4 text-sm" th:text="${emp.dataDevolucao != null ? #temporals.format(emp.dataDevolucao, 'dd/MM/yyyy HH:mm') : '-'}"></td>
-                            
-                            <td class="py-3 px-4">
-                                <span class="px-2 py-1 rounded text-xs font-bold"
-                                      th:classappend="${emp.status?.name() == 'EMPRESTADO' ? 'bg-yellow-100 text-yellow-800' : (emp.status?.name() == 'DEVOLVIDO' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800')}"
-                                      th:text="${emp.status?.name()}"></span>
-                            </td>
-
-                            <td class="py-3 px-4 text-center">
-                                <form th:if="${emp.status?.name() == 'EMPRESTADO'}"
-                                      th:action="@{/emprestimos/{id}/devolver(id=${emp.id})}" method="post" class="inline">
-                                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-1.5 px-3 rounded transition">
-                                        ✓ Devolver
-                                    </button>
-                                </form>
-                                <span th:if="${emp.status?.name() == 'DEVOLVIDO'}" class="text-gray-400 text-xs">Concluído</span>
-                            </td>
-                        </tr>
-                        
-                        <tr th:if="${emprestimos == null or #lists.isEmpty(emprestimos)}">
-                            <td colspan="8" class="py-6 text-center text-gray-500">Nenhum empréstimo registado no sistema.</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="flex gap-3">
+                <a th:href="@{/relatorios/emprestimos}" target="_blank"
+                   class="inline-flex justify-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-medium hover:bg-slate-50">
+                    Relatório PDF
+                </a>
+                <a th:href="@{/emprestimos/novo}" th:hx-get="@{/emprestimos/novo}" hx-push-url="true"
+                   class="inline-flex justify-center px-4 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800">
+                    + Novo empréstimo
+                </a>
             </div>
         </div>
-    </section>
+
+        <!-- Resumo -->
+        <div class="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Em aberto</p>
+                <p class="mt-1 text-2xl font-semibold text-blue-700" th:text="${resumo.emAberto}">0</p>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Atrasados</p>
+                <p class="mt-1 text-2xl font-semibold" th:classappend="${resumo.atrasados > 0} ? 'text-red-600' : 'text-slate-700'"
+                   th:text="${resumo.atrasados}">0</p>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Devolvidos</p>
+                <p class="mt-1 text-2xl font-semibold text-emerald-700" th:text="${resumo.devolvidos}">0</p>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Equipamentos disponíveis</p>
+                <p class="mt-1 text-2xl font-semibold text-slate-700" th:text="${resumo.equipamentosDisponiveis}">0</p>
+            </div>
+        </div>
+
+        <!-- Pesquisa -->
+        <form th:hx-get="@{/emprestimos}" hx-push-url="true" th:object="${emprestimoFiltro}"
+              class="mt-6 grid gap-3 md:grid-cols-6 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <input type="search" th:field="*{termo}" placeholder="Nome do aluno ou matrícula..."
+                   class="md:col-span-2 rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <select th:field="*{situacao}"
+                    class="rounded-lg border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Todas as situações</option>
+                <option th:each="situacao : ${situacoes}" th:value="${situacao}" th:text="${situacao.descricao}">Situação</option>
+            </select>
+            <input type="text" th:field="*{dataInicial}" placeholder="Retirada de"
+                   class="js-data rounded-lg border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input type="text" th:field="*{dataFinal}" placeholder="até"
+                   class="js-data rounded-lg border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-800 text-white hover:bg-slate-900">Pesquisar</button>
+        </form>
+
+        <!-- Resultado -->
+        <div th:if="${pagina.vazia}" class="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+            Nenhum empréstimo encontrado.
+        </div>
+
+        <div th:unless="${pagina.vazia}" class="mt-6 overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'id', 'Nº')}"></th>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'nomeRequisitante', 'Aluno')}"></th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Equipamentos</th>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'dataEmprestimo', 'Retirada')}"></th>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'dataDevolucaoPrevista', 'Previsão')}"></th>
+                        <th th:replace="~{components/paginacao :: coluna(${pagina}, 'status', 'Situação')}"></th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr th:each="emprestimo : ${pagina.conteudo}" class="hover:bg-slate-50 align-top">
+                        <td class="px-4 py-3 text-sm font-medium text-slate-700" th:text="${emprestimo.id}">1</td>
+                        <td class="px-4 py-3">
+                            <p class="font-medium text-slate-800" th:text="${emprestimo.nomeRequisitante}">Aluno</p>
+                            <p class="text-xs text-slate-500" th:text="${'Matrícula ' + emprestimo.matriculaRequisitante}">Matrícula</p>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex flex-wrap gap-1 max-w-xs">
+                                <span th:each="item : ${emprestimo.itens}" th:text="${item.equipamento.patrimonio}"
+                                      th:title="${item.equipamento.descricao}"
+                                      class="px-2 py-0.5 rounded bg-slate-100 font-mono text-xs text-slate-700">IFTM-001</span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-slate-600 whitespace-nowrap"
+                            th:text="${#temporals.format(emprestimo.dataEmprestimo, 'dd/MM/yyyy')}">01/12/2026</td>
+                        <td class="px-4 py-3 text-sm whitespace-nowrap"
+                            th:classappend="${emprestimo.atrasado} ? 'text-red-600 font-medium' : 'text-slate-600'"
+                            th:text="${#temporals.format(emprestimo.dataDevolucaoPrevista, 'dd/MM/yyyy')}">08/12/2026</td>
+                        <td class="px-4 py-3">
+                            <span th:replace="~{emprestimos/fragments/situacao :: etiqueta(${emprestimo})}"></span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap text-sm">
+                            <a th:hx-get="@{/emprestimos/{id}(id=${emprestimo.id})}" hx-push-url="true"
+                               class="cursor-pointer text-blue-700 hover:underline">Detalhes</a>
+                            <button th:if="${emprestimo.emAberto}" type="button"
+                                    th:hx-post="@{/emprestimos/{id}/devolucao(id=${emprestimo.id})}"
+                                    th:attr="data-confirmar=${'Confirma a devolução de ' + #lists.size(emprestimo.itens) + ' equipamento(s) por ' + emprestimo.nomeRequisitante + '?'}"
+                                    data-confirmar-titulo="Registrar devolução?" data-confirmar-botao="Registrar devolução"
+                                    data-confirmar-cor="#047857"
+                                    class="ml-4 text-emerald-700 hover:underline">Devolver</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:replace="~{components/paginacao :: paginacao(${pagina})}"></div>
+    </main>
 </body>
 </html>

@@ -1,0 +1,6 @@
+<!-- Etiqueta colorida com a situação do empréstimo (Em aberto, Atrasado ou Devolvido) -->
+<span th:fragment="etiqueta(emprestimo)" xmlns:th="http://www.thymeleaf.org"
+      th:text="${emprestimo.atrasado} ? ${'Atrasado ' + emprestimo.diasAtraso + (emprestimo.diasAtraso == 1 ? ' dia' : ' dias')} : ${emprestimo.situacao}"
+      th:classappend="${emprestimo.atrasado} ? 'bg-red-100 text-red-800'
+                    : (${emprestimo.emAberto} ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800')"
+      class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap">Em aberto</span>

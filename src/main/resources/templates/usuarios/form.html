@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Novo usuário</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="formulario" id="main" class="flex-1 w-full max-w-2xl mx-auto px-4 py-8">
+
+        <h1 class="text-2xl font-semibold text-slate-800">Novo usuário</h1>
+        <p class="text-sm text-slate-500">Apenas a equipe do laboratório acessa o sistema. Alunos não possuem login.</p>
+
+        <form th:hx-post="@{/usuarios}" th:object="${usuarioRequest}" novalidate
+              class="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+
+            <div th:replace="~{components/forms :: errosGlobais}"></div>
+
+            <div th:replace="~{components/forms :: texto(rotulo='Nome completo', campo='nome', placeholder='Ex.: Mariana Alves', tamanhoMaximo=100)}"></div>
+            <div th:replace="~{components/forms :: texto(rotulo='E-mail (login)', campo='email', tipo='email', placeholder='nome@email.com', tamanhoMaximo=100)}"></div>
+
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                <div th:replace="~{components/forms :: senha(rotulo='Senha', campo='senha', dica='Mínimo de 6 caracteres, com letras e números.')}"></div>
+                <div th:replace="~{components/forms :: senha(rotulo='Confirmar senha', campo='confirmacaoSenha')}"></div>
+            </div>
+
+            <!-- Perfil de acesso -->
+            <fieldset class="mb-5">
+                <legend class="block text-sm font-medium text-slate-700 mb-2">Perfil de acesso</legend>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label th:each="papel : ${papeis}"
+                           class="flex items-start gap-3 rounded-lg border border-slate-200 p-3 cursor-pointer hover:border-blue-400 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+                        <input type="radio" th:field="*{papelId}" th:value="${papel.id}"
+                               class="mt-1 h-4 w-4 border-slate-300 text-blue-600 focus:ring-blue-500" />
+                        <span class="text-sm text-slate-800" th:text="${papel.descricao}">Perfil</span>
+                    </label>
+                </div>
+                <p th:each="erro : ${#fields.errors('papelId')}" th:text="${erro}" class="mt-1 text-sm text-red-600"></p>
+            </fieldset>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <a th:href="@{/usuarios}" th:hx-get="@{/usuarios}" hx-push-url="true"
+                   class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</a>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800">Cadastrar</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

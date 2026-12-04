@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Categoria</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="formulario" id="main" class="flex-1 w-full max-w-2xl mx-auto px-4 py-8"
+          th:with="edicao=${categoriaRequest.id != null}">
+
+        <h1 class="text-2xl font-semibold text-slate-800" th:text="${edicao} ? 'Editar categoria' : 'Nova categoria'">Nova categoria</h1>
+
+        <form th:object="${categoriaRequest}"
+              th:hx-post="${edicao} ? null : @{/categorias}"
+              th:hx-put="${edicao} ? @{/categorias/{id}(id=${categoriaRequest.id})} : null"
+              class="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm" novalidate>
+
+            <input type="hidden" th:field="*{id}" />
+            <div th:replace="~{components/forms :: errosGlobais}"></div>
+
+            <div th:replace="~{components/forms :: texto(rotulo='Nome', campo='nome', placeholder='Ex.: Informática', tamanhoMaximo=100)}"></div>
+            <div th:replace="~{components/forms :: areaTexto(rotulo='Descrição', campo='descricao', placeholder='Para que serve esta categoria (opcional)')}"></div>
+
+            <div class="flex justify-end gap-3 pt-2">
+                <a th:href="@{/categorias}" th:hx-get="@{/categorias}" hx-push-url="true"
+                   class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</a>
+                <button type="submit" class="px-5 py-2 rounded-lg bg-blue-700 text-white font-medium hover:bg-blue-800">Salvar</button>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

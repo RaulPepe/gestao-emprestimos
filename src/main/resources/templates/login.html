@@ -1,35 +1,46 @@
 <!DOCTYPE html>
-<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
-  <head>
-    <title>Página de Login</title>
-  </head>
-  <body>
-    <main layout:fragment="conteudo" th:fragment="formulario" id="main" class="flex flex-col align-middle justify-center w-full mt-10">
-      <div class="mx-auto w-full md:w-1/3 bg-white p-8 rounded-xl shadow-lg border border-gray-200">
-        <h2 class="text-2xl font-bold mb-6 text-gray-800 text-center">Acesso ao Sistema</h2>
+<html lang="pt-BR" layout:decorate="~{layout/layoutpadrao}" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <title>Login</title>
+</head>
+<body>
+    <main layout:fragment="conteudo" th:fragment="formulario" id="main" class="flex-1 grid place-items-center px-4 py-16">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <h1 class="text-2xl font-semibold text-slate-800 text-center">Acesso ao sistema</h1>
+            <p class="mt-1 text-sm text-slate-500 text-center">Somente administradores e funcionários do laboratório.</p>
 
-        <div class="mb-4 text-center">
-          <span th:if="${erroLogin}" th:text="${erroLogin}" class="text-red-600 font-semibold block"></span>
-          <span th:if="${param.error}" class="text-red-600 font-semibold block">E-mail e/ou senha inválidos.</span>
-          <span th:if="${param.logout}" class="text-green-600 font-semibold block">Você foi deslogado com sucesso.</span>
+            <div th:if="${erroLogin}" th:text="${erroLogin}"
+                 class="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Erro</div>
+            <div th:if="${param.logout}"
+                 class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                Você saiu do sistema.
+            </div>
+
+            <form th:hx-post="@{/login}" class="mt-6">
+                <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <label for="username" class="block text-sm font-medium text-slate-700 mb-1">E-mail</label>
+                <input type="email" id="username" name="username" th:value="${username}" autofocus required
+                       placeholder="seu.email@email.com" autocomplete="username"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+                <label for="password" class="block text-sm font-medium text-slate-700 mb-1 mt-4">Senha</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password"
+                       class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+                <button type="submit"
+                        class="w-full mt-6 px-4 py-2.5 rounded-lg bg-blue-700 text-white font-semibold hover:bg-blue-800 transition">
+                    Entrar
+                </button>
+            </form>
+
+            <div class="mt-6 rounded-lg bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600">
+                <p class="font-semibold text-slate-700 mb-1">Usuários de demonstração (senha 123456)</p>
+                <p>admin@email.com &middot; Administrador</p>
+                <p>funcionario@email.com &middot; Funcionário</p>
+            </div>
         </div>
-
-        <form th:hx-post="@{/login}" hx-target="#main" hx-swap="outerHTML">
-          <input type="hidden" th:if="${_csrf}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-
-          <label for="username" class="block text-gray-700 font-medium mb-2">E-mail</label>
-          <input type="text" id="username" name="username" th:value="${username}" autofocus="autofocus" placeholder="admin@email.com"
-                 class="block w-full px-4 py-3 text-gray-700 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500" />
-
-          <label for="password" class="block text-gray-700 font-medium mb-2 mt-4">Senha</label>
-          <input type="password" id="password" name="password" placeholder="******"
-                 class="block w-full px-4 py-3 text-gray-700 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-blue-500" />
-
-          <button type="submit" class="w-full py-3 px-4 mt-6 text-sm font-bold rounded-lg bg-blue-700 text-white hover:bg-blue-800 transition shadow-md">
-            Entrar no Sistema
-          </button>
-        </form>
-      </div>
     </main>
-  </body>
+</body>
 </html>
